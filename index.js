@@ -1,99 +1,32 @@
-import Automaton from "./class/Automaton.js";
+import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
+import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 
-const canvas = document.querySelector('canvas');
+/* Canvas */
+const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
-
-// taille écran
 ctx.canvas.width = ctx.canvas.clientWidth;
 ctx.canvas.height = ctx.canvas.clientHeight;
 
-const sizepx = 20;
-const cols = Math.floor(ctx.canvas.width / sizepx);
-const rows = Math.floor(ctx.canvas.height / sizepx);
+/* Terrain */
+const cellSize = 20;
+const rows = Math.floor(ctx.canvas.height / cellSize);
+const cols = Math.floor(ctx.canvas.width / cellSize);
 
-const automaton = new Automaton({ width: cols, height: rows, sizepx: sizepx });
-automaton.randomize(0.1);
-
-canvas.addEventListener('pointerdown', (event) => {
-  const col = Math.floor(event.clientX / sizepx);
-  const row = Math.floor(event.clientY / sizepx);
-  automaton.toggle(row, col);
-  automaton.draw(ctx); // voir le changement même en pause
+const terrain = new AutomatonWithPathfinding({
+  rows,
+  cols,
+  birth: [6, 7, 8],
+  survival: [3, 4, 5, 6, 7, 8],
 });
+terrain.randomize(0.55);
+terrain.evolve(8);
 
-//widget
-const form = document.querySelector('#config');
-const rulesInput = document.querySelector('#rules');
-const speedInput = document.querySelector('#speed');
-const speedValue = document.querySelector('#speedValue');
-const probInput = document.querySelector('#prob');
-const probValue = document.querySelector('#probValue');
-const pauseButton = document.querySelector('#pause');
-const resetButton = document.querySelector('#reset');
-
-form.addEventListener('submit', (event) => event.preventDefault());
-
-function parseRules(text) {
-  const match = text.trim().toUpperCase().match(/^B([0-8]*)\/S([0-8]*)$/);
-  if (!match) return null; // format invalide
-  return {
-    birth: new Set([...match[1]].map(Number)),
-    survival: new Set([...match[2]].map(Number)),
-  };
-}
-
-rulesInput.addEventListener('input', () => {
-  const rules = parseRules(rulesInput.value);
-  if (rules) {
-    automaton.birth = rules.birth;
-    automaton.survival = rules.survival;
-    rulesInput.classList.remove('invalid');
-  } else {
-    rulesInput.classList.add('invalid');
-  }
-}); // aplliquer si valide
-
-speedInput.addEventListener('input', () => {
-  const gps = Number(speedInput.value);
-  speedValue.textContent = gps;
-  MainLoop.setSimulationTimestep(1000 / gps);
-}); //vitesse
-
-probInput.addEventListener('input', () => {
-  probValue.textContent = probInput.value;
-});// val choisie
-
-pauseButton.addEventListener('click', () => {
-  if (MainLoop.isRunning()) {
-    MainLoop.stop();
-    pauseButton.textContent = "Reprendre";
-  } else {
-    MainLoop.start();
-    pauseButton.textContent = "Pause";
-  }
+/* Dessin */
+const terrainRenderer = new AutomatonRenderer2D({
+  automaton: terrain,
+  ctx,
+  cellSize,
+  colorAlive: "#e9e4d4",   // case libre
+  colorDead: "#2b2d42",    // mur
 });
-
-resetButton.addEventListener('click', () => {
-  automaton.randomize(Number(probInput.value));
-  automaton.draw(ctx);
-});
-
-function tickUpdate() {
-  automaton.nextGeneration();
-}
-
-function tickDraw() {
-  automaton.draw(ctx);
-}
-
-canvas.addEventListener('pointerdown', (event) => {
-  const col = Math.floor(event.clientX / sizepx); //col - horizontal
-  const row = Math.floor(event.clientY / sizepx); // ligne - vertical
-  automaton.toggle(row, col);
-});
-
-MainLoop.setSimulationTimestep(2000);   // 1 génération par seconde
-MainLoop
-  .setUpdate(tickUpdate)
-  .setDraw(tickDraw)
-  .start();
+terrainRenderer.draw();
