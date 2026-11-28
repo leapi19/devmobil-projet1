@@ -20,6 +20,16 @@ export default class AutomatonWithPathfinding extends Automaton {
       .map(([nRow, nCol]) => ({ row: nRow, col: nCol }));
   }
 
+    // Une case libre au hasard, ou false s'il n'y en a aucune
+  getRandomWalkableCell() {
+    const freeCells = [];
+    this.matrix.forEach((row, col) => {
+      if (this.isWalkable(row, col)) freeCells.push({ row, col });
+    });
+    if (freeCells.length === 0) return false;
+    return freeCells[Math.floor(Math.random() * freeCells.length)];
+  }
+
 
     initFlowMap() {
     this.flowMap = [];

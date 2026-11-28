@@ -3,27 +3,26 @@ import Vector2D from "./Vector2D.js";
 export default class Circle {
 
   constructor({
-    pos = new Vector2D(),
-    radius = 100,
-    color = "hsl(0, 100%, 48%)",
-    velocity = Vector2D.fromAngle(0),
+    position = new Vector2D(),
+    radius = 10,
+    color = "tomato",
+    velocity = new Vector2D(),
   } = {}) {
-    this.pos = pos;
+    this.position = position;
     this.radius = radius;
     this.color = color;
     this.velocity = velocity;
   }
 
   update(dt) {
-    this.pos.add(this.velocity.clone().multiply(dt));
+    this.position.add(this.velocity.clone().multiply(dt));
   }
 
   draw(ctx) {
     ctx.beginPath();
     ctx.fillStyle = this.color;
-    ctx.arc(this.pos.x, this.pos.y, this.radius, 0, 2 * Math.PI);
+    ctx.arc(this.position.x, this.position.y, this.radius, 0, 2 * Math.PI);
     ctx.fill();
-    ctx.closePath();
   }
 
 }
