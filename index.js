@@ -1,6 +1,7 @@
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import WalkingCircle from "./class/WalkingCircle.js";
+import Tweens from "./class/Tweens.js";
 
 /* Canvas */
 const canvas = document.querySelector("canvas");
@@ -37,12 +38,14 @@ function generateTerrain() {
 }
 
 /* Cercle */
+const tweens = new Tweens();
 const startCell = generateTerrain();
 const circle = new WalkingCircle({
   cell: startCell,
   position: terrainRenderer.cellToPosition(startCell),
   radius: cellSize * 0.35,
   color: "tomato",
+  speed: 0.1,
 });
 
 /* Destination */
@@ -50,19 +53,24 @@ let destination = false;   // { row, col } ou false tant qu'aucun clic
 let unreachable = false;   // true si le cercle ne peut pas l'atteindre
 
 function chooseDestination(cell) {
+  if (circle.isMoving()) return;                         // pendant le trajet : on ignore
   if (!terrain.isWalkable(cell.row, cell.col)) return;   // mur ou hors grille : on ignore
   destination = cell;
   terrain.flowFieldTo(cell.row, cell.col);
   unreachable = !circle.isAt(cell)
     && terrain.getNextCell(circle.cell.row, circle.cell.col) === false;
-  render();
+  if (!unreachable) circle.followPath(terrain, terrainRenderer, tweens);
 }
 
 canvas.addEventListener("pointerdown", (event) => {
   chooseDestination(terrainRenderer.positionToCell(event.clientX, event.clientY));
 });
 
-/* Dessin */
+/* Boucle */
+function tickUpdate(dt) {
+  tweens.update(dt);
+}
+
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw();
@@ -72,4 +80,7 @@ function render() {
   circle.draw(ctx);
 }
 
-render();
+MainLoop
+  .setUpdate(tickUpdate)
+  .setDraw(render)
+  .start();
