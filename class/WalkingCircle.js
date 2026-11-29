@@ -5,8 +5,9 @@ export default class WalkingCircle extends Circle {
   constructor({ cell, position, radius, color, speed = 0.1 }) {
     super({ position, radius, color });
     this.cell = cell;
-    this.speed = speed;        // pixels par milliseconde
-    this.moveTween = false;    // tween de déplacement en cours, ou false
+    this.speed = speed;          // pixels par milliseconde
+    this.moveTween = false;      // tween de déplacement en cours, ou false
+    this.baseRadius = radius;    // rayon normal, pour revenir après un saut
   }
 
   isAt({ row, col }) {
@@ -17,11 +18,39 @@ export default class WalkingCircle extends Circle {
     return this.moveTween !== false;
   }
 
+  // La couleur fait le tour de l'arc-en-ciel en boucle
+  startRainbow(tweens, duration = 4000) {
+    tweens.create({
+      from: 0,
+      to: 360,
+      dur: duration,
+      loop: true,
+      animate: (hue) => {
+        this.color = `oklch(70% 0.2 ${hue})`;
+      },
+    });
+  }
+
+  // Le rayon grossit puis revient à la normale
+  jump(tweens) {
+    tweens.create({
+      from: this.baseRadius,
+      to: this.baseRadius * 1.6,
+      dur: 250,
+      ease: "quadOut",
+      yoyo: true,
+      animate: (radius) => {
+        this.radius = radius;
+      },
+    });
+  }
+
   // Avance d'une case en suivant la flowMap, puis recommence
   followPath(terrain, renderer, tweens) {
     const next = terrain.getNextCell(this.cell.row, this.cell.col);
     if (next === false) {
-      this.moveTween = false;    // arrivé (ou pas de chemin) : on s'arrête
+      if (this.isMoving()) this.jump(tweens);   // on vient d'arriver : saut de joie
+      this.moveTween = false;
       return;
     }
 

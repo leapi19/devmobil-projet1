@@ -47,6 +47,7 @@ const circle = new WalkingCircle({
   color: "tomato",
   speed: 0.1,
 });
+circle.startRainbow(tweens);
 
 /* Destination */
 let destination = false;   // { row, col } ou false tant qu'aucun clic
