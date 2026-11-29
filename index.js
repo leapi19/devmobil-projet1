@@ -45,6 +45,31 @@ const circle = new WalkingCircle({
   color: "tomato",
 });
 
+/* Destination */
+let destination = false;   // { row, col } ou false tant qu'aucun clic
+let unreachable = false;   // true si le cercle ne peut pas l'atteindre
+
+function chooseDestination(cell) {
+  if (!terrain.isWalkable(cell.row, cell.col)) return;   // mur ou hors grille : on ignore
+  destination = cell;
+  terrain.flowFieldTo(cell.row, cell.col);
+  unreachable = !circle.isAt(cell)
+    && terrain.getNextCell(circle.cell.row, circle.cell.col) === false;
+  render();
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  chooseDestination(terrainRenderer.positionToCell(event.clientX, event.clientY));
+});
+
 /* Dessin */
-terrainRenderer.draw();
-circle.draw(ctx);
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  terrainRenderer.draw();
+  if (destination) {
+    terrainRenderer.drawCellOutline(destination, unreachable ? "crimson" : "seagreen");
+  }
+  circle.draw(ctx);
+}
+
+render();

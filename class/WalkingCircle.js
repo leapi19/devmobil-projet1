@@ -7,4 +7,9 @@ export default class WalkingCircle extends Circle {
     this.cell = cell;
   }
 
+    // Le cercle est-il sur cette case ?
+  isAt({ row, col }) {
+    return this.cell.row === row && this.cell.col === col;
+  }
+
 }

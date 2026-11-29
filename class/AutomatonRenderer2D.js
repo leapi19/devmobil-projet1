@@ -35,4 +35,16 @@ export default class AutomatonRenderer2D {
     };
   }
 
+    // Cadre de couleur autour d'une case (pour la destination)
+  drawCellOutline({ row, col }, color) {
+    this.ctx.strokeStyle = color;
+    this.ctx.lineWidth = 3;
+    this.ctx.strokeRect(
+      col * this.cellSize + 2,
+      row * this.cellSize + 2,
+      this.cellSize - 3,
+      this.cellSize - 3
+    );
+  }
+
 }
