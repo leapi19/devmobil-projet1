@@ -22,8 +22,8 @@ const terrainRenderer = new AutomatonRenderer2D({
   automaton: terrain,
   ctx,
   cellSize,
-  colorAlive: "#e9e4d4",   // case libre
-  colorDead: "#2b2d42",    // mur
+  colorAlive: "#cfe3f7",  
+  colorDead: "#0f2747",    
 });
 
 // Génère un terrain qui contient au moins une case libre, et renvoie cette case
@@ -76,7 +76,7 @@ function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw();
   if (destination) {
-    terrainRenderer.drawCellOutline(destination, unreachable ? "crimson" : "seagreen");
+        terrainRenderer.drawCellOutline(destination, unreachable ? "#e5484d" : "#1a9e6e");
   }
   circle.draw(ctx);
 }
