@@ -1,5 +1,5 @@
 import { moduloEuclidian } from "../lib/math.js";
-
+// dit comment la matrice fonctionne
 export default class Matrix2D {
 
   constructor(rows, cols) {
@@ -26,7 +26,7 @@ export default class Matrix2D {
   isValidIndex(row, col) {
     return row >= 0 && row < this.rows && col >= 0 && col < this.cols;
   }
-
+// sans tore -> déplacement du cerlce, pas pacman
   getNeighborhoodIndexes(row, col) {
     const indexes = [];
     for (let dRow = -1; dRow <= 1; dRow++) {
@@ -37,7 +37,7 @@ export default class Matrix2D {
     }
     return indexes.filter(([row, col]) => this.isValidIndex(row, col));
   }
-
+// avec tore -> terrain, 8voisines quand même
   getNeighborhoodFlatTorusIndexes(row, col) {
     const indexes = [];
     for (let dRow = -1; dRow <= 1; dRow++) {

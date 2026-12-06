@@ -6,7 +6,7 @@ const makeEaseInOut = (timing) => (t) => {
 };
 
 const easingFct = new Map();
-
+// je garde tout au cas ou il faut changer qqch pour l'oral quelque part 
 easingFct.set('linear', (t) => t);
 easingFct.set('quad', (t) => t ** 2);
 easingFct.set('cubic', (t) => t ** 3);
@@ -30,8 +30,6 @@ for (const name of ['quad', 'cubic', 'circ', 'back', 'bounce', 'elastic']) {
   easingFct.set(`${name}InOut`, makeEaseInOut(timing));
 }
 
-export const easings = [...easingFct.keys()];
-
 export default class Tweens {
   constructor() {
     this.tweens = new Set();
@@ -52,18 +50,6 @@ export default class Tweens {
     };
     this.tweens.add(tween);
     return tween;
-  }
-
-  isRunning(tween) {
-    return this.tweens.has(tween);
-  }
-
-  delete(tween) {
-    this.tweens.delete(tween);
-  }
-
-  deleteAll() {
-    this.tweens.clear();
   }
 
   update(dt) {

@@ -2,15 +2,15 @@ import Automaton from "./Automaton.js";
 
 export default class AutomatonWithPathfinding extends Automaton {
 
-  // La case existe et elle est libre (vivante = 1)
+  // existe et libre?
   isWalkable(row, col) {
     return this.matrix.isValidIndex(row, col) && this.isAlive(row, col);
   }
 
-  // Peut-on aller de (row, col) à sa voisine (nRow, nCol) ?
-  canMoveTo(row, col, nRow, nCol) {
+  // case voisine libre?
+  canMoveTo(row, col, nRow, nCol) { // case depart, voisine
     if (!this.isWalkable(nRow, nCol)) return false;
-    // Les deux cases qui bordent le déplacement doivent être libres
+    // en diagonales les 2 coins doivent être libres aussi
     return this.isWalkable(nRow, col) && this.isWalkable(row, nCol);
   }
 
@@ -20,7 +20,7 @@ export default class AutomatonWithPathfinding extends Automaton {
       .map(([nRow, nCol]) => ({ row: nRow, col: nCol }));
   }
 
-    // Une case libre au hasard, ou false s'il n'y en a aucune
+  // case départ
   getRandomWalkableCell() {
     const freeCells = [];
     this.matrix.forEach((row, col) => {
@@ -30,8 +30,7 @@ export default class AutomatonWithPathfinding extends Automaton {
     return freeCells[Math.floor(Math.random() * freeCells.length)];
   }
 
-
-    initFlowMap() {
+  initFlowMap() {
     this.flowMap = [];
     for (let row = 0; row < this.rows; row++) {
       this.flowMap[row] = [];
@@ -40,19 +39,19 @@ export default class AutomatonWithPathfinding extends Automaton {
       }
     }
   }
-
+// carte vierge
   flowFieldTo(row, col) {
     this.initFlowMap();
-    const frontier = [];
+    const frontier = []; // découverte mais pas explorées
     frontier.push({ row, col });
     this.flowMap[row][col] = { row, col };
 
     while (frontier.length > 0) {
-      const cell = frontier.shift();
+      const cell = frontier.shift(); // - 1ere
 
       this.getWalkableNeighbors(cell).forEach(next => {
         if (this.flowMap[next.row][next.col] === false) {
-          frontier.push(next);
+          frontier.push(next); // + à la fin
           this.flowMap[next.row][next.col] = cell;
         }
       });
@@ -66,5 +65,3 @@ export default class AutomatonWithPathfinding extends Automaton {
   }
 
 }
-
-

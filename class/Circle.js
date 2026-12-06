@@ -6,16 +6,10 @@ export default class Circle {
     position = new Vector2D(),
     radius = 10,
     color = "tomato",
-    velocity = new Vector2D(),
   } = {}) {
     this.position = position;
     this.radius = radius;
     this.color = color;
-    this.velocity = velocity;
-  }
-
-  update(dt) {
-    this.position.add(this.velocity.clone().multiply(dt));
   }
 
   draw(ctx) {

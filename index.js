@@ -22,15 +22,15 @@ const terrainRenderer = new AutomatonRenderer2D({
   automaton: terrain,
   ctx,
   cellSize,
-  colorAlive: "#cfe3f7",  
-  colorDead: "#0f2747",    
+  colorAlive: "#cfe3f7",   
+  colorDead: "#0f2747",   
 });
 
-// Génère un terrain qui contient au moins une case libre, et renvoie cette case
+// Génère un terrain qui contient au moins une case libre et la renvoie
 function generateTerrain() {
   let startCell;
   do {
-    terrain.randomize(0.55);
+    terrain.randomize(0.55); // 55% cases libres
     terrain.evolve(8);
     startCell = terrain.getRandomWalkableCell();
   } while (!startCell);
@@ -45,43 +45,43 @@ const circle = new WalkingCircle({
   position: terrainRenderer.cellToPosition(startCell),
   radius: cellSize * 0.35,
   color: "tomato",
-  speed: 0.1,
+  speed: 0.1, // px par ms
 });
-circle.startRainbow(tweens);
+circle.startRainbow(tweens); // personnalisation
 
 /* Destination */
-let destination = false;   // { row, col } ou false tant qu'aucun clic
+let destination = false;   // objet row, col ou false tant qu'aucun clic
 let unreachable = false;   // true si le cercle ne peut pas l'atteindre
 
 function chooseDestination(cell) {
-  if (circle.isMoving()) return;                         // pendant le trajet : on ignore
-  if (!terrain.isWalkable(cell.row, cell.col)) return;   // mur ou hors grille : on ignore
+  if (circle.isMoving()) return;                         // pendant le trajet -> on ignore clic
+  if (!terrain.isWalkable(cell.row, cell.col)) return;   // mur ou hors grille -> on ignore cilc
   destination = cell;
   terrain.flowFieldTo(cell.row, cell.col);
-  unreachable = !circle.isAt(cell)
+  unreachable = !circle.isAt(cell) // clic sur cas ou il y a deja cercle
     && terrain.getNextCell(circle.cell.row, circle.cell.col) === false;
-  if (!unreachable) circle.followPath(terrain, terrainRenderer, tweens);
+  if (!unreachable) circle.followPath(terrain, terrainRenderer, tweens); // si atteignable on suit path
 }
 
 canvas.addEventListener("pointerdown", (event) => {
   chooseDestination(terrainRenderer.positionToCell(event.clientX, event.clientY));
 });
 
-/* Boucle */
-function tickUpdate(dt) {
+/* Boucle */ // quoi faire
+function tickUpdate(dt) { 
   tweens.update(dt);
 }
-
+//dessin
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   terrainRenderer.draw();
   if (destination) {
-        terrainRenderer.drawCellOutline(destination, unreachable ? "#e5484d" : "#1a9e6e");
+    terrainRenderer.drawCellOutline(destination, unreachable ? "#e5484d" : "#1a9e6e");
   }
   circle.draw(ctx);
 }
 
-MainLoop
-  .setUpdate(tickUpdate)
+MainLoop // biblio qui appelle ces fonctions en boucle - quand le faire
+  .setUpdate(tickUpdate) // avancer tweens écoulées -> bouger cercle 60x par sec
   .setDraw(render)
   .start();

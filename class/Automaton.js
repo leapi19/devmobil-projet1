@@ -1,5 +1,5 @@
 import Matrix2D from "./Matrix2D.js";
-
+// crée l'objet et le garde
 export default class Automaton {
 
   constructor({ rows, cols, birth = [3], survival = [2, 3] }) {
@@ -19,7 +19,7 @@ export default class Automaton {
       this.matrix.set(row, col, Math.random() < prob ? 1 : 0);
     });
   }
-
+// dit si c'est libre ou pas
   isAlive(row, col) {
     return this.matrix.get(row, col) === 1;
   }

@@ -6,8 +6,8 @@ export default class WalkingCircle extends Circle {
     super({ position, radius, color });
     this.cell = cell;
     this.speed = speed;          // pixels par milliseconde
-    this.moveTween = false;      // tween de déplacement en cours, ou false
-    this.baseRadius = radius;    // rayon normal, pour revenir après un saut
+    this.moveTween = false;      // tween de déplacement en cours - ou false
+    this.baseRadius = radius;    // rayon normal pour après saut
   }
 
   isAt({ row, col }) {
@@ -18,7 +18,7 @@ export default class WalkingCircle extends Circle {
     return this.moveTween !== false;
   }
 
-  // La couleur fait le tour de l'arc-en-ciel en boucle
+  // tour pour arc-en-ciel
   startRainbow(tweens, duration = 4000) {
     tweens.create({
       from: 0,
@@ -26,30 +26,30 @@ export default class WalkingCircle extends Circle {
       dur: duration,
       loop: true,
       animate: (hue) => {
-        this.color = `oklch(70% 0.2 ${hue})`;
+        this.color = `oklch(70% 0.2 ${hue})`; //clarté, intensité, teinte
       },
     });
   }
 
-  // Le rayon grossit puis revient à la normale
+  // rayon qui grossit puis revient à la normale - couleurs arcenciel
   jump(tweens) {
     tweens.create({
       from: this.baseRadius,
       to: this.baseRadius * 1.6,
       dur: 250,
-      ease: "quadOut",
-      yoyo: true,
+      ease: "quadOut", //démarre vite, ralentit à la fin (effet saut)
+      yoyo: true, // arrivée au bout et repart dans l'autre sens 
       animate: (radius) => {
         this.radius = radius;
       },
     });
   }
 
-  // Avance d'une case en suivant la flowMap, puis recommence
+  // Avance d'une case en suivant la flowMap puis recommence
   followPath(terrain, renderer, tweens) {
     const next = terrain.getNextCell(this.cell.row, this.cell.col);
     if (next === false) {
-      if (this.isMoving()) this.jump(tweens);   // on vient d'arriver : saut de joie
+      if (this.isMoving()) this.jump(tweens);   // saut d'arrivée
       this.moveTween = false;
       return;
     }
@@ -60,7 +60,7 @@ export default class WalkingCircle extends Circle {
 
     this.moveTween = tweens.create({
       from: 0,
-      to: 1,
+      to: 1, // ou on est dans le temps (progress)
       dur: distance / this.speed,
       ease: "linear",
       animate: (progress) => {

@@ -1,5 +1,5 @@
 import Vector2D from "./Vector2D.js";
-
+// dessine grile + cadre dest
 export default class AutomatonRenderer2D {
 
   constructor({ automaton, ctx, cellSize = 10, colorAlive = "white", colorDead = "black" }) {
@@ -9,7 +9,7 @@ export default class AutomatonRenderer2D {
     this.colorAlive = colorAlive;
     this.colorDead = colorDead;
   }
-
+// on voit alors la grille qui est le fond 
   draw() {
     this.automaton.getMatrix2D().forEach((row, col) => {
       const x = col * this.cellSize;
@@ -19,7 +19,7 @@ export default class AutomatonRenderer2D {
     });
   }
 
-    // Centre d'une case, en pixels
+  // Centre case en px (dessiner et déplacer le cercle)
   cellToPosition({ row, col }) {
     return new Vector2D({
       x: col * this.cellSize + this.cellSize / 2,
@@ -27,7 +27,7 @@ export default class AutomatonRenderer2D {
     });
   }
 
-  // Case qui contient un point en pixels
+  // inverse -> sur quelle case on a cliqué
   positionToCell(x, y) {
     return {
       row: Math.floor(y / this.cellSize),
@@ -35,7 +35,7 @@ export default class AutomatonRenderer2D {
     };
   }
 
-    // Cadre de couleur autour d'une case (pour la destination)
+  // cadre pour destination
   drawCellOutline({ row, col }, color) {
     this.ctx.strokeStyle = color;
     this.ctx.lineWidth = 3;
