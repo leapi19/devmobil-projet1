@@ -26,7 +26,7 @@ const terrainRenderer = new AutomatonRenderer2D({
   colorDead: "#0f2747",   
 });
 
-// Génère un terrain qui contient au moins une case libre et la renvoie
+// terrain + case départ
 function generateTerrain() {
   let startCell;
   do {
@@ -82,6 +82,7 @@ function render() {
 }
 
 MainLoop // biblio qui appelle ces fonctions en boucle - quand le faire
-  .setUpdate(tickUpdate) // avancer tweens écoulées -> bouger cercle 60x par sec
+  .setUpdate(tickUpdate) // avancer tweens écoulées -> bouger cercle 60x par sec (setsimulationtimestep par nécessaire car val par défaut convient)
   .setDraw(render)
   .start();
+
